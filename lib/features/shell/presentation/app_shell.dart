@@ -39,6 +39,7 @@ class AppShell extends StatelessWidget {
         extendBody: true,
         bottomNavigationBar: AetherBottomNav(
           active: section,
+          captureProminent: index == 0,
           onCapture: () => showCaptureSheet(context),
           onHome: () => _goBranch(context, 0, AppRoutes.home),
           onNotes: () => _goBranch(context, 1, AppRoutes.notes),

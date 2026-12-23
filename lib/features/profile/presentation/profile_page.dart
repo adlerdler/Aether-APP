@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/app_repository.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../shared/utils/shell_layout.dart';
 import '../../../shared/widgets/aether_header.dart';
 import '../../../shared/widgets/glass_panel.dart';
 
@@ -27,7 +28,12 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                0,
+                20,
+                ShellLayout.scrollBottomPadding(context),
+              ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   GlassPanel(

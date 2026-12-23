@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/app_repository.dart';
 import '../../../shared/utils/relative_time.dart';
+import '../../../shared/utils/shell_layout.dart';
 import '../../../shared/widgets/aether_header.dart';
 import '../../../shared/widgets/glass_panel.dart';
 
@@ -22,7 +23,12 @@ class NotesFeedPage extends StatelessWidget {
           slivers: [
             const SliverToBoxAdapter(child: AetherHeader()),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                0,
+                20,
+                ShellLayout.scrollBottomPadding(context),
+              ),
               sliver: SliverList.separated(
                 itemCount: notes.length,
                 separatorBuilder: (context, index) => const SizedBox(height: 14),

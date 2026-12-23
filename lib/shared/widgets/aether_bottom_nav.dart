@@ -8,6 +8,7 @@ class AetherBottomNav extends StatelessWidget {
   const AetherBottomNav({
     super.key,
     required this.active,
+    required this.captureProminent,
     required this.onHome,
     required this.onNotes,
     required this.onProfile,
@@ -15,6 +16,7 @@ class AetherBottomNav extends StatelessWidget {
   });
 
   final AetherNavSection active;
+  final bool captureProminent;
   final VoidCallback onHome;
   final VoidCallback onNotes;
   final VoidCallback onProfile;
@@ -50,9 +52,9 @@ class AetherBottomNav extends StatelessWidget {
               children: [
                 _NavItem(
                   icon: Icons.mic_none_rounded,
-                  active: active == AetherNavSection.capture,
+                  active: captureProminent,
                   onTap: onCapture,
-                  emphasize: true,
+                  emphasize: captureProminent,
                 ),
                 _NavItem(
                   icon: Icons.layers_outlined,
@@ -93,7 +95,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final elevated = active && emphasize;
+    final elevated = emphasize;
     final selected = active && !emphasize;
 
     return GestureDetector(

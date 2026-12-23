@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../shared/utils/relative_time.dart';
 import '../../../shared/widgets/aether_header.dart';
 import '../../../shared/widgets/dot_matrix_title.dart';
+import '../../../shared/utils/shell_layout.dart';
 import '../../../shared/widgets/glass_panel.dart';
 
 class HomePage extends StatelessWidget {
@@ -31,7 +32,12 @@ class HomePage extends StatelessWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                0,
+                20,
+                ShellLayout.scrollBottomPadding(context),
+              ),
               sliver: SliverGrid(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -154,6 +160,7 @@ class _NewPlanCard extends StatelessWidget {
           const SizedBox(height: 10),
           Expanded(
             child: ListView.separated(
+              primary: false,
               padding: EdgeInsets.zero,
               physics: const ClampingScrollPhysics(),
               itemCount: visible.length,
