@@ -16,8 +16,7 @@ class NotesFeedPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: repository,
       builder: (context, _) {
-        final notes =
-            repository.notes.where((note) => !note.isImageNote).toList();
+        final notes = repository.feedNotes;
 
         return CustomScrollView(
           slivers: [
@@ -35,6 +34,7 @@ class NotesFeedPage extends StatelessWidget {
                     body: note.body,
                     resonance: note.resonance,
                     replies: note.replies,
+                    resonated: repository.isNoteResonated(note.id),
                     onResonanceTap: () =>
                         repository.toggleNoteResonance(note.id),
                   );
@@ -55,6 +55,7 @@ class _NoteCard extends StatelessWidget {
     required this.body,
     required this.resonance,
     required this.replies,
+    required this.resonated,
     required this.onResonanceTap,
   });
 
@@ -63,6 +64,7 @@ class _NoteCard extends StatelessWidget {
   final String body;
   final int resonance;
   final int replies;
+  final bool resonated;
   final VoidCallback onResonanceTap;
 
   @override
@@ -127,7 +129,7 @@ class _NoteCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.favorite_border,
+                        resonated ? Icons.favorite : Icons.favorite_border,
                         size: 18,
                         color: Colors.purple.shade200,
                       ),

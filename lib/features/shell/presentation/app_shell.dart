@@ -14,13 +14,13 @@ class AppShell extends StatelessWidget {
   AetherNavSection _sectionForIndex(int index) {
     switch (index) {
       case 0:
-        return AetherNavSection.capture;
+        return AetherNavSection.home;
       case 1:
         return AetherNavSection.notes;
       case 2:
         return AetherNavSection.profile;
       default:
-        return AetherNavSection.capture;
+        return AetherNavSection.home;
     }
   }
 

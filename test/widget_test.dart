@@ -27,6 +27,20 @@ void main() {
     expect(find.text('ARCHIVE'), findsOneWidget);
   });
 
+  testWidgets('new todo appears in planner card', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '测试新待办');
+    await tester.tap(find.text('添加'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('测试新待办'), findsOneWidget);
+  });
+
   testWidgets('can toggle a todo item', (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();

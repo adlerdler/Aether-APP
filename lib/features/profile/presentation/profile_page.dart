@@ -119,7 +119,14 @@ class ProfilePage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(28),
                               ),
                             ),
-                            onPressed: () {},
+                            onPressed: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('资料编辑即将推出'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
                             child: const Text('编辑个人信息'),
                           ),
                         ),

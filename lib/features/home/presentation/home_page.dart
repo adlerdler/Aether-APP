@@ -41,7 +41,7 @@ class HomePage extends StatelessWidget {
                 ),
                 delegate: SliverChildListDelegate.fixed([
                   _NewPlanCard(
-                    todos: repository.todos,
+                    todos: repository.plannerTodos,
                     onToggle: repository.toggleTodo,
                   ),
                   _ImageNoteCard(
@@ -55,7 +55,7 @@ class HomePage extends StatelessWidget {
                   _SummaryGlassCard(
                     title: 'ARCHIVE',
                     icon: Icons.menu_book_outlined,
-                    headline: '${repository.notes.length} 条记录',
+                    headline: '${repository.archiveNoteCount} 条记录',
                     subtitle: '归档摘要',
                     onTap: () => context.go(AppRoutes.notes),
                   ),
@@ -70,37 +70,54 @@ class HomePage extends StatelessWidget {
   }
 
   Future<void> _showAddTodoDialog(BuildContext context) async {
-    final controller = TextEditingController();
-    final repository = AppRepositoryScope.of(context);
-
-    final saved = await showDialog<bool>(
+    final title = await showDialog<String>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('新待办'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: const InputDecoration(hintText: '要做的事'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('添加'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => const _AddTodoDialog(),
     );
-
-    if (saved == true) {
-      repository.addTodo(controller.text);
+    if (title == null || title.trim().isEmpty || !context.mounted) {
+      return;
     }
-    controller.dispose();
+    AppRepositoryScope.of(context).addTodo(title);
+  }
+}
+
+class _AddTodoDialog extends StatefulWidget {
+  const _AddTodoDialog();
+
+  @override
+  State<_AddTodoDialog> createState() => _AddTodoDialogState();
+}
+
+class _AddTodoDialogState extends State<_AddTodoDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('新待办'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(hintText: '要做的事'),
+        onSubmitted: (value) => Navigator.pop(context, value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: const Text('添加'),
+        ),
+      ],
+    );
   }
 }
 
@@ -115,7 +132,7 @@ class _NewPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visible = todos.take(2).toList();
+    final visible = todos;
 
     return Container(
       decoration: BoxDecoration(
@@ -135,34 +152,45 @@ class _NewPlanCard extends StatelessWidget {
         children: [
           const DotMatrixTitle('NEW PLAN', fontSize: 12),
           const SizedBox(height: 10),
-          for (final item in visible) ...[
-            InkWell(
-              onTap: () => onToggle(item.id),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    _RoundCheck(done: item.done),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        item.title,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          decoration:
-                              item.done ? TextDecoration.lineThrough : null,
-                          decorationColor: Colors.white54,
-                          fontSize: 13,
-                          height: 1.35,
+          Expanded(
+            child: ListView.separated(
+              padding: EdgeInsets.zero,
+              physics: const ClampingScrollPhysics(),
+              itemCount: visible.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 2),
+              itemBuilder: (context, index) {
+                final item = visible[index];
+                return InkWell(
+                  onTap: () => onToggle(item.id),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        _RoundCheck(done: item.done),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              decoration:
+                                  item.done ? TextDecoration.lineThrough : null,
+                              decorationColor: Colors.white54,
+                              fontSize: 12,
+                              height: 1.35,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
-          ],
+          ),
         ],
       ),
     );

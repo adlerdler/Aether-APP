@@ -9,6 +9,7 @@ class AppRepository extends ChangeNotifier {
 
   final List<TodoItem> _todos = [];
   final List<NoteItem> _notes = [];
+  final Set<String> _resonatedNoteIds = {};
 
   static const profileName = 'Elena Ray';
   static const profileEmail = 'ELENA.RAY@AETHER.APP';
@@ -16,8 +17,24 @@ class AppRepository extends ChangeNotifier {
 
   List<TodoItem> get todos => List.unmodifiable(_todos);
   List<NoteItem> get notes => List.unmodifiable(_notes);
+
+  List<TodoItem> get plannerTodos {
+    final pending = <TodoItem>[];
+    final done = <TodoItem>[];
+    for (final item in _todos) {
+      (item.done ? done : pending).add(item);
+    }
+    return [...pending, ...done].take(3).toList();
+  }
+
+  List<NoteItem> get feedNotes =>
+      _notes.where((note) => !note.isImageNote).toList(growable: false);
+
   int get captureCount => _notes.length;
+  int get archiveNoteCount => feedNotes.length;
   int get resonanceScore => _notes.fold(0, (sum, n) => sum + n.resonance);
+
+  bool isNoteResonated(String id) => _resonatedNoteIds.contains(id);
 
   NoteItem? get featuredImageNote {
     for (final note in _notes) {
@@ -43,7 +60,8 @@ class AppRepository extends ChangeNotifier {
     if (trimmed.isEmpty) {
       return;
     }
-    _todos.add(
+    _todos.insert(
+      0,
       TodoItem(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         title: trimmed,
@@ -79,8 +97,13 @@ class AppRepository extends ChangeNotifier {
       return;
     }
     final item = _notes[index];
-    final next = item.resonance > 0 ? item.resonance - 1 : item.resonance + 1;
-    _notes[index] = item.copyWith(resonance: next);
+    if (_resonatedNoteIds.contains(id)) {
+      _resonatedNoteIds.remove(id);
+      _notes[index] = item.copyWith(resonance: item.resonance - 1);
+    } else {
+      _resonatedNoteIds.add(id);
+      _notes[index] = item.copyWith(resonance: item.resonance + 1);
+    }
     notifyListeners();
   }
 

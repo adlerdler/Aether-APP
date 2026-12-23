@@ -40,10 +40,11 @@ class _CaptureSheetState extends State<_CaptureSheet> {
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottom),
       child: GlassPanel(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               '快速捕获',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -72,7 +73,7 @@ class _CaptureSheetState extends State<_CaptureSheet> {
                 hintText: _isNote ? '写下此刻的想法…' : '新的待办事项',
                 hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.45)),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.08),
+                fillColor: const Color(0xFF2A2D32),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -80,18 +81,19 @@ class _CaptureSheetState extends State<_CaptureSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () {
-                if (_isNote) {
-                  repository.addNote(_controller.text);
-                } else {
-                  repository.addTodo(_controller.text);
-                }
-                Navigator.of(context).pop();
-              },
-              child: const Text('保存'),
-            ),
-          ],
+              FilledButton(
+                onPressed: () {
+                  if (_isNote) {
+                    repository.addNote(_controller.text);
+                  } else {
+                    repository.addTodo(_controller.text);
+                  }
+                  Navigator.of(context).pop();
+                },
+                child: const Text('保存'),
+              ),
+            ],
+          ),
         ),
       ),
     );
